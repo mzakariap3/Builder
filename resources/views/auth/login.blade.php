@@ -27,12 +27,13 @@
                 <label>ALAMAT EMAIL</label>
                 <div class="input-wrap"><span>✉</span><input type="email" name="email" value="{{ old('email') }}" placeholder="admin@email.com" autocomplete="off" required></div>
                 <div class="label-row"><label>KATA SANDI</label><a href="#">Lupa password?</a></div>
-                <div class="input-wrap"><span>♙</span><input id="password" type="password" name="password" value="" placeholder="••••••" required><button class="password-toggle" type="button" data-toggle-password="#password">◉</button></div>
+                <div class="input-wrap"><span>🔒︎</span><input id="password" type="password" name="password" value="" placeholder="••••••" required><button class="password-toggle" type="button" data-toggle-password="#password">👁</button></div>
                 <button class="gold-button full" type="submit">Masuk Sekarang</button>
             </form>
             <div class="login-divider"><span></span><b>ATAU LANJUTKAN DENGAN</b><span></span></div>
             <button type="button" class="google-button">G &nbsp; Masuk dengan Google</button>
         </section>
+        @include('partials.footer')
     </div>
 </body>
 </html>

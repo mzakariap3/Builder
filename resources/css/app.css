@@ -145,6 +145,9 @@ button{
     margin-left:260px;
     width:calc(100% - 260px);
     min-width:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
     background:transparent
 }
 
@@ -195,9 +198,16 @@ button{
     flex:1
 }
 
-.global-search span{
-    font-size:27px;
-    color:#4c443c
+.global-search > svg{
+    display:block;
+    width:20px;
+    height:20px;
+    flex:0 0 20px;
+    color:#4c443c;
+    fill:none;
+    stroke:currentColor;
+    stroke-linecap:round;
+    stroke-width:2
 }
 
 .global-search input{
@@ -222,6 +232,20 @@ button{
     font-size:23px
 }
 
+.notification-button{
+    display:grid;
+    place-items:center;
+    width:40px;
+    height:40px;
+    padding:0
+}
+
+.notification-button svg{
+    display:block;
+    width:24px;
+    height:24px
+}
+
 .profile-avatar{
     width:42px;
     height:42px;
@@ -237,9 +261,68 @@ button{
 .page-content{
     position:relative;
     z-index:1;
-    padding:35px 44px 50px;
-    min-height:calc(100vh - 82px);
+    display:flex;
+    flex-direction:column;
+    padding:35px 44px 0;
+    flex:1;
+    min-height:auto;
     background:transparent
+}
+
+.page-content > :not(.site-footer){
+    flex-shrink:0
+}
+
+.site-footer{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px 32px;
+    flex-shrink:0;
+    margin-top:24px;
+    min-height:78px;
+    padding:16px 22px;
+    border:1px solid rgba(110,17,19,.12);
+    border-radius:12px;
+    background:rgba(255,255,255,.94);
+    color:#64594d;
+    font-size:12px;
+    line-height:1.6;
+    box-shadow:0 5px 18px rgba(71,35,20,.055);
+    backdrop-filter:blur(12px)
+}
+
+.footer-copyright{
+    display:flex;
+    align-items:center;
+    min-width:0;
+    flex:0 1 auto
+}
+
+.footer-credit{
+    display:flex;
+    align-items:baseline;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:2px 5px;
+    min-width:0;
+    text-align:right
+}
+
+.footer-credit-label{
+    color:#897d6e
+}
+
+.footer-credit-name{
+    color:var(--maroon);
+    font-weight:700
+}
+
+.footer-credit-divider{
+    padding:0 3px;
+    color:var(--gold)
 }
 
 h1,
@@ -1378,7 +1461,7 @@ td small{
 /* Mobile */
 @media(max-width:760px){
     .page-content{
-        padding:22px 15px 35px;
+        padding:22px 15px 0;
     }
 
     .master-card{
@@ -1435,10 +1518,10 @@ td small{
 .login-page{
     position:relative;
     isolation:isolate;
-    overflow:hidden;
     min-height:100vh;
     display:grid;
     grid-template-columns:1.1fr .9fr;
+    grid-template-rows:minmax(0,1fr) auto;
     background:#3b1b1d;
     color:#fff
 }
@@ -1522,6 +1605,40 @@ td small{
     box-shadow:0 15px 45px rgba(0,0,0,.16)
 }
 
+.login-page .site-footer{
+    position:relative;
+    z-index:1;
+    grid-column:1 / -1;
+    margin-top:0;
+    padding:18px max(24px, 5vw);
+    justify-content:center;
+    gap:7px 28px;
+    background:rgba(35,14,15,.76);
+    border-top:1px solid rgba(234,219,177,.28);
+    color:rgba(255,255,255,.86);
+    backdrop-filter:blur(14px)
+}
+
+.login-page .footer-copyright{
+    color:#fff
+}
+
+.login-page .footer-credit{
+    justify-content:center
+}
+
+.login-page .footer-credit-label{
+    color:rgba(255,255,255,.64)
+}
+
+.login-page .footer-credit-name{
+    color:#eadbb1
+}
+
+.login-page .footer-credit-divider{
+    color:#c6a44a
+}
+
 .login-card-title{
     text-align:center;
     font-family:'Poppins',Arial,sans-serif;
@@ -1578,10 +1695,35 @@ td small{
     color:#4e463f
 }
 
+.input-wrap:has(#password) > span{
+    display:block;
+    width:18px;
+    height:18px;
+    flex:0 0 18px;
+    overflow:hidden;
+    font-size:0;
+    background:currentColor;
+    color:#8e8178;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3Cpath d='M12 14v3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3Cpath d='M12 14v3'/%3E%3C/svg%3E") center / contain no-repeat
+}
+
 .password-toggle{
     border:0;
     background:transparent;
-    color:#8e8178
+    color:#8e8178;
+    font-size:0;
+    line-height:0
+}
+
+.password-toggle::before{
+    content:"";
+    display:block;
+    width:20px;
+    height:20px;
+    background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat
 }
 
 .login-divider{
@@ -1651,7 +1793,8 @@ td small{
     }
 
     .login-page{
-        grid-template-columns:1fr
+        grid-template-columns:1fr;
+        grid-template-rows:auto auto auto
     }
 
     .login-copy{
@@ -1660,6 +1803,10 @@ td small{
 
     .login-card{
         margin:0 auto 45px
+    }
+
+    .site-footer{
+        padding:16px 28px
     }
 
     .login-copy h1{
@@ -1754,6 +1901,26 @@ td small{
 
     .login-card{
         padding:28px
+    }
+
+    .site-footer,
+    .login-page .site-footer{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:10px;
+        padding:16px 18px;
+        text-align:left
+    }
+
+    .footer-credit,
+    .login-page .footer-credit{
+        justify-content:flex-start;
+        text-align:left
+    }
+
+    .login-page .site-footer{
+        font-size:11px;
+        overflow-wrap:anywhere
     }
 
     .entry-form{

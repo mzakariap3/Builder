@@ -357,4 +357,6 @@
 
     </div>
 
+    </div>
+
 @endsection

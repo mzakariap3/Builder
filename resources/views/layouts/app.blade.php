@@ -25,6 +25,7 @@
                 @endif
                 @yield('content')
             </div>
+            @include('partials.footer')
         </main>
     </div>
     @stack('scripts')
