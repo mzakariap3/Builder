@@ -18,7 +18,18 @@ return [
     'cancel' => 'Cancel',
 
     // Search
-    'search_placeholder' => 'Search transactions...',
+    'search_placeholder' => 'Search transactions, master data, or menus...',
+    'search_quick_nav' => 'Quick Shortcuts',
+    'search_group_pages' => 'Pages & Menus',
+    'search_group_transactions' => 'Transactions',
+    'search_group_masters' => 'Master Data',
+    'search_group_notifications' => 'Notifications',
+    'search_badge_page' => 'Page',
+    'search_badge_action' => 'Action',
+    'search_view_all_transactions' => 'View all matching transactions',
+    'search_empty' => 'No matching results found.',
+    'search_loading' => 'Searching...',
+    'search_error' => 'Failed to load search results.',
 
     // Dashboard
     'financial_overview' => 'Financial Overview',

@@ -2,367 +2,420 @@
 
 @section('content')
 
+<style>
+.master-data-page .master-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.master-data-page .places-card,
+.master-data-page .category-card {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    height: 100%;
+    min-height: 0;
+}
+
+.master-data-page .places-card .master-list,
+.master-data-page .category-card .category-list {
+    flex: 1 1 auto;
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.master-data-page .source-card {
+    grid-column: 1 / -1;
+}
+
+.master-data-page .source-create-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.master-data-page .source-create-form input {
+    flex: 1;
+    min-width: 0;
+}
+
+.master-data-page .source-create-form .gold-button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+    .master-data-page .master-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
 <div class="master-data-page">
-<div class="page-heading-row">
-    <div>
-        <h1>{{ __('messages.master_data') }}</h1>
-        <p>{{ __('messages.edit_dropdown_data') }}</p>
-    </div>
-</div>
-
-@if (session('success'))
-    <div style="background:#d1fae5;color:#065f46;padding:12px 16px;border-radius:8px;margin-bottom:20px;">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if (session('error'))
-    <div style="background:#fee2e2;color:#991b1b;padding:12px 16px;border-radius:8px;margin-bottom:20px;">
-        {{ session('error') }}
-    </div>
-@endif
-
-<div class="master-grid">
-
-{{-- =====TEMPAT WISATA===== --}}
-<section class="panel master-card">
-
-    <div class="panel-heading">
-        <h2>{{ __('messages.places') }}</h2>
+    <div class="page-heading-row">
+        <div>
+            <h1>{{ __('messages.master_data') }}</h1>
+            <p>{{ __('messages.edit_dropdown_data') }}</p>
+        </div>
     </div>
 
-    <form
-        class="inline-master-form"
-        method="POST"
-        action="{{ route('masters.places.store') }}"
-    >
+    @if (session('success'))
+        <div style="background:#d1fae5;color:#065f46;padding:12px 16px;border-radius:8px;margin-bottom:20px;">
+            {{ session('success') }}
+        </div>
+    @endif
 
-        @csrf
+    @if (session('error'))
+        <div style="background:#fee2e2;color:#991b1b;padding:12px 16px;border-radius:8px;margin-bottom:20px;">
+            {{ session('error') }}
+        </div>
+    @endif
 
-        <input
-            name="name"
-            placeholder="{{ __('messages.new_place') }}"
-            required
-        >
+    <div class="master-grid">
 
-        <input
-            name="description"
-            placeholder="{{ __('messages.description') }}"
-        >
+        {{-- =====TEMPAT WISATA===== --}}
+        <section class="panel master-card places-card">
 
-        <button class="gold-button" type="submit">
-            {{ __('messages.add') }}
-        </button>
+            <div class="panel-heading">
+                <h2>{{ __('messages.places') }}</h2>
+            </div>
 
-    </form>
+            <form
+                class="inline-master-form"
+                method="POST"
+                action="{{ route('masters.places.store') }}"
+            >
 
-    <div class="master-list">
+                @csrf
 
-        @foreach ($places as $place)
-
-            <div class="master-row master-row-place">
-
-                <form
-                    method="POST"
-                    action="{{ route('masters.places.update', $place) }}"
-                    class="master-edit-form place-edit-form"
+                <input
+                    name="name"
+                    placeholder="{{ __('messages.new_place') }}"
+                    required
                 >
 
-                    @csrf
-                    @method('PUT')
+                <input
+                    name="description"
+                    placeholder="{{ __('messages.description') }}"
+                >
 
-                    <input
-                        name="name"
-                        value="{{ $place->name }}"
-                    >
+                <button class="gold-button" type="submit">
+                    {{ __('messages.add') }}
+                </button>
 
-                    <input
-                        name="description"
-                        value="{{ $place->description }}"
-                    >
+            </form>
 
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="is_active"
-                            value="1"
-                            @checked($place->is_active)
+            <div class="master-list">
+
+                @foreach ($places as $place)
+
+                    <div class="master-row master-row-place">
+
+                        <form
+                            method="POST"
+                            action="{{ route('masters.places.update', $place) }}"
+                            class="master-edit-form place-edit-form"
                         >
 
-                        {{ __('messages.active') }}
-                    </label>
+                            @csrf
+                            @method('PUT')
 
-                    <button
-                        class="text-button"
-                        type="submit"
-                    >
-                        {{ __('messages.save') }}
-                    </button>
+                            <input
+                                name="name"
+                                value="{{ $place->name }}"
+                            >
 
-                </form>
+                            <input
+                                name="description"
+                                value="{{ $place->description }}"
+                            >
 
-                <form
-                    method="POST"
-                    action="{{ route('masters.places.destroy', $place) }}"
-                    onsubmit="return confirm('{{ __('messages.confirm_delete') }}')"
-                >
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="is_active"
+                                    value="1"
+                                    @checked($place->is_active)
+                                >
 
-                    @csrf
-                    @method('DELETE')
+                                {{ __('messages.active') }}
+                            </label>
 
-                    <button
-                        type="submit"
-                        class="text-button"
-                        style="color:#ef4444;"
-                    >
-                        🗑️
-                    </button>
+                            <button
+                                class="text-button"
+                                type="submit"
+                            >
+                                {{ __('messages.save') }}
+                            </button>
 
-                </form>
+                        </form>
+
+                        <form
+                            method="POST"
+                            action="{{ route('masters.places.destroy', $place) }}"
+                            onsubmit="return confirm('{{ __('messages.confirm_delete') }}')"
+                        >
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button
+                                type="submit"
+                                class="text-button"
+                                style="color:#ef4444;"
+                            >
+                                🗑️
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                @endforeach
 
             </div>
 
-        @endforeach
-
-    </div>
-
-</section>
+        </section>
 
 
-    {{-- =======KATEGORI========= --}}
-<section class="panel master-card category-card">
+        {{-- =======KATEGORI========= --}}
+        <section class="panel master-card category-card">
 
-    <div class="panel-heading">
-        <h2>{{ __('messages.categories') }}</h2>
-    </div>
+            <div class="panel-heading">
+                <h2>{{ __('messages.categories') }}</h2>
+            </div>
 
-    {{-- TAMBAH KATEGORI --}}
-    <form class="inline-master-form category-create-form" method="POST" action="{{ route('masters.categories.store') }}">
-        @csrf
+            {{-- TAMBAH KATEGORI --}}
+            <form class="inline-master-form category-create-form" method="POST" action="{{ route('masters.categories.store') }}">
+                @csrf
 
-        <input name="name" placeholder="{{ __('messages.new_category') }}" required>
+                <input name="name" placeholder="{{ __('messages.new_category') }}" required>
 
-        <select name="type">
-            <option value="income">{{ __('messages.income') }}</option>
-            <option value="expense">{{ __('messages.expense') }}</option>
-            <option value="both">{{ __('messages.both') }}</option>
-        </select>
+                <select name="type">
+                    <option value="income">{{ __('messages.income') }}</option>
+                    <option value="expense">{{ __('messages.expense') }}</option>
+                    <option value="both">{{ __('messages.both') }}</option>
+                </select>
 
-        <button class="gold-button" type="submit">
-            {{ __('messages.add') }}
-        </button>
-    </form>
+                <button class="gold-button" type="submit">
+                    {{ __('messages.add') }}
+                </button>
+            </form>
 
 
-    {{-- LIST KATEGORI --}}
-    <div class="master-list category-list">
+            {{-- LIST KATEGORI --}}
+            <div class="master-list category-list">
 
-        @foreach ($categories as $category)
+                @foreach ($categories as $category)
 
-            @php
-                $activeDefaultFields = $category->required_fields ?? [
-                    'date', 'quantity', 'unit_price', 'amount', 'tourism_place_id',
-                    'income_source_id', 'payment_method', 'package_name', 'description', 'proof', 'status'
-                ];
-            @endphp
+                    @php
+                        $activeDefaultFields = $category->required_fields ?? [
+                            'date', 'quantity', 'unit_price', 'amount', 'tourism_place_id',
+                            'income_source_id', 'payment_method', 'package_name', 'description', 'proof', 'status'
+                        ];
+                    @endphp
 
-            <div class="master-row category-row">
+                    <div class="master-row category-row">
 
-                <form method="POST" action="{{ route('masters.categories.update', $category) }}" style="width: 100%; margin: 0; padding: 0;">
-                    @csrf
-                    @method('PUT')
+                        <form method="POST" action="{{ route('masters.categories.update', $category) }}" style="width: 100%; margin: 0; padding: 0;">
+                            @csrf
+                            @method('PUT')
 
-                    {{-- FLEX CONTAINER UTAMA --}}
-                    <div class="category-master-layout">
+                            {{-- FLEX CONTAINER UTAMA --}}
+                            <div class="category-master-layout">
 
-                        {{-- DATA KATEGORI --}}
-                        <div class="category-details">
+                                {{-- DATA KATEGORI --}}
+                                <div class="category-details">
 
-                            {{-- Input Nama Kategori --}}
-                            <input name="name" value="{{ $category->name }}" placeholder="Nama Kategori" style="width: 100%; font-weight: 600; padding: 6px 10px; font-size: 13px; box-sizing: border-box;">
+                                    {{-- Input Nama Kategori --}}
+                                    <input name="name" value="{{ $category->name }}" placeholder="Nama Kategori" style="width: 100%; font-weight: 600; padding: 6px 10px; font-size: 13px; box-sizing: border-box;">
 
-                            {{-- Select Tipe Kategori --}}
-                            <select name="type" style="width: 100%; padding: 6px 8px; font-size: 13px; box-sizing: border-box;">
-                                <option value="income" @selected($category->type === 'income')>{{ __('messages.income') }}</option>
-                                <option value="expense" @selected($category->type === 'expense')>{{ __('messages.expense') }}</option>
-                                <option value="both" @selected($category->type === 'both')>{{ __('messages.both') }}</option>
-                            </select>
+                                    {{-- Select Tipe Kategori --}}
+                                    <select name="type" style="width: 100%; padding: 6px 8px; font-size: 13px; box-sizing: border-box;">
+                                        <option value="income" @selected($category->type === 'income')>{{ __('messages.income') }}</option>
+                                        <option value="expense" @selected($category->type === 'expense')>{{ __('messages.expense') }}</option>
+                                        <option value="both" @selected($category->type === 'both')>{{ __('messages.both') }}</option>
+                                    </select>
 
-                            {{-- Field Bawaan & Checkbox Aktif --}}
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="position: relative;">
-                                    <button type="button" class="text-button" onclick="toggleDefaultFieldsMenu({{ $category->id }})" style="padding: 5px 8px; font-size: 11px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; white-space: nowrap;">
-                                        ⚙️ Field Bawaan ({{ count($activeDefaultFields) }}) ▾
-                                    </button>
+                                    {{-- Field Bawaan & Checkbox Aktif --}}
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="position: relative;">
+                                            <button type="button" class="text-button" onclick="toggleDefaultFieldsMenu({{ $category->id }})" style="padding: 5px 8px; font-size: 11px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; white-space: nowrap;">
+                                                ⚙️ Field Bawaan ({{ count($activeDefaultFields) }}) ▾
+                                            </button>
 
-                                    <div id="default-fields-popup-{{ $category->id }}" style="display: none; position: absolute; top: 100%; left: 0; z-index: 50; width: 200px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 8px; margin-top: 4px;">
-                                        <div style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">
-                                            {{ __('messages.field_defaults') }}
+                                            <div id="default-fields-popup-{{ $category->id }}" style="display: none; position: absolute; top: 100%; left: 0; z-index: 50; width: 200px; max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 8px; margin-top: 4px;">
+                                                <div style="font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">
+                                                    {{ __('messages.field_defaults') }}
+                                                </div>
+
+                                                @foreach ($defaultFields as $key => $defaultField)
+                                                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 4px; cursor: pointer; border-radius: 4px;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
+                                                        <input type="checkbox" name="required_fields[]" value="{{ $key }}" @checked(in_array($key, $activeDefaultFields))>
+                                                        <span>{{ $defaultField['name'] }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
                                         </div>
 
-                                        @foreach ($defaultFields as $key => $defaultField)
-                                            <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 4px; cursor: pointer; border-radius: 4px;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
-                                                <input type="checkbox" name="required_fields[]" value="{{ $key }}" @checked(in_array($key, $activeDefaultFields))>
-                                                <span>{{ $defaultField['name'] }}</span>
-                                            </label>
-                                        @endforeach
+                                        <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; white-space: nowrap;">
+                                            <input type="checkbox" name="is_active" value="1" @checked($category->is_active)>
+                                            {{ __('messages.active') }}
+                                        </label>
                                     </div>
+
                                 </div>
 
-                                <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; white-space: nowrap;">
-                                    <input type="checkbox" name="is_active" value="1" @checked($category->is_active)>
-                                    {{ __('messages.active') }}
-                                </label>
-                            </div>
+                                {{-- FIELD KUSTOM --}}
+                                <div class="category-custom-fields">
 
-                        </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <span style="font-size: 12px; font-weight: 600; color: #475569;">
+                                            {{ __('messages.custom_fields') }}
+                                        </span>
 
-                        {{-- FIELD KUSTOM --}}
-                        <div class="category-custom-fields">
-
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <span style="font-size: 12px; font-weight: 600; color: #475569;">
-                                    {{ __('messages.custom_fields') }}
-                                </span>
-
-                                <button type="button" class="gold-button" onclick="addCategoryField({{ $category->id }})" style="padding: 3px 8px; font-size: 11px; white-space: nowrap;">
-                                    + {{ __('messages.add_field') }}
-                                </button>
-                            </div>
-
-                            {{-- LIST INPUT CUSTOM FIELD --}}
-                            <div id="fields-{{ $category->id }}" class="category-fields" style="display: flex; flex-direction: column; gap: 6px;">
-
-                                @foreach ($category->fields as $index => $field)
-                                    <div class="category-field-row" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #ffffff; padding: 4px 6px; border: 1px solid #e2e8f0; border-radius: 6px;">
-                                        <input type="hidden" name="fields[{{ $index }}][id]" value="{{ $field->id }}">
-
-                                        <input name="fields[{{ $index }}][field_label]" value="{{ $field->field_label }}" placeholder="Nama" required style="width: 75px; flex-shrink: 1; padding: 4px 6px; font-size: 11px;">
-
-                                        <select name="fields[{{ $index }}][field_type]" onchange="toggleFieldOptions(this)" style="width: 65px; padding: 4px 2px; font-size: 11px;">
-                                            <option value="text" @selected($field->field_type === 'text')>Text</option>
-                                            <option value="number" @selected($field->field_type === 'number')>Num</option>
-                                            <option value="date" @selected($field->field_type === 'date')>Date</option>
-                                            <option value="textarea" @selected($field->field_type === 'textarea')>Area</option>
-                                            <option value="select" @selected($field->field_type === 'select')>Select</option>
-                                            <option value="file" @selected($field->field_type === 'file')>File</option>
-                                        </select>
-
-                                        <input type="text" name="fields[{{ $index }}][options]" value="{{ is_array($field->options) ? implode(', ', $field->options) : '' }}" placeholder="Opsi (A, B)" class="field-options" style="width: 75px; flex-shrink: 1; padding: 4px 6px; font-size: 11px; {{ $field->field_type === 'select' ? '' : 'display:none;' }}">
-
-                                        <label style="white-space: nowrap; font-size: 11px; display: flex; align-items: center; gap: 2px; cursor: pointer;">
-                                            <input type="checkbox" name="fields[{{ $index }}][is_required]" value="1" @checked($field->is_required)>
-                                            Wajib
-                                        </label>
-
-                                        <button type="button" class="text-button" style="color: #ef4444; padding: 2px 4px; font-size: 11px; margin-left: auto;" onclick="removeCategoryField(this)">
-                                            🗑️
+                                        <button type="button" class="gold-button" onclick="addCategoryField({{ $category->id }})" style="padding: 3px 8px; font-size: 11px; white-space: nowrap;">
+                                            + {{ __('messages.add_field') }}
                                         </button>
                                     </div>
-                                @endforeach
+
+                                    {{-- LIST INPUT CUSTOM FIELD --}}
+                                    <div id="fields-{{ $category->id }}" class="category-fields" style="display: flex; flex-direction: column; gap: 6px;">
+
+                                        @foreach ($category->fields as $index => $field)
+                                            <div class="category-field-row" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: #ffffff; padding: 4px 6px; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                                <input type="hidden" name="fields[{{ $index }}][id]" value="{{ $field->id }}">
+
+                                                <input name="fields[{{ $index }}][field_label]" value="{{ $field->field_label }}" placeholder="Nama" required style="width: 75px; flex-shrink: 1; padding: 4px 6px; font-size: 11px;">
+
+                                                <select name="fields[{{ $index }}][field_type]" onchange="toggleFieldOptions(this)" style="width: 65px; padding: 4px 2px; font-size: 11px;">
+                                                    <option value="text" @selected($field->field_type === 'text')>Text</option>
+                                                    <option value="number" @selected($field->field_type === 'number')>Num</option>
+                                                    <option value="date" @selected($field->field_type === 'date')>Date</option>
+                                                    <option value="textarea" @selected($field->field_type === 'textarea')>Area</option>
+                                                    <option value="select" @selected($field->field_type === 'select')>Select</option>
+                                                    <option value="file" @selected($field->field_type === 'file')>File</option>
+                                                </select>
+
+                                                <input type="text" name="fields[{{ $index }}][options]" value="{{ is_array($field->options) ? implode(', ', $field->options) : '' }}" placeholder="Opsi (A, B)" class="field-options" style="width: 75px; flex-shrink: 1; padding: 4px 6px; font-size: 11px; {{ $field->field_type === 'select' ? '' : 'display:none;' }}">
+
+                                                <label style="white-space: nowrap; font-size: 11px; display: flex; align-items: center; gap: 2px; cursor: pointer;">
+                                                    <input type="checkbox" name="fields[{{ $index }}][is_required]" value="1" @checked($field->is_required)>
+                                                    Wajib
+                                                </label>
+
+                                                <button type="button" class="text-button" style="color: #ef4444; padding: 2px 4px; font-size: 11px; margin-left: auto;" onclick="removeCategoryField(this)">
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        @endforeach
+
+                                    </div>
+
+                                </div>
 
                             </div>
 
-                        </div>
+                            {{-- FOOTER Aksi --}}
+                            <div class="category-actions">
+                                <button class="text-button" type="submit" style="padding: 4px 10px; font-size: 12px; font-weight: 600;">
+                                    {{ __('messages.save') }}
+                                </button>
+
+                                <button type="button" class="text-button" style="color: #ef4444; font-size: 11px; padding: 2px 4px;" onclick="if(confirm('{{ __('messages.confirm_delete') }}')) document.getElementById('delete-category-form-{{ $category->id }}').submit();">
+                                    🗑️ {{ __('messages.delete_category') }}
+                                </button>
+                            </div>
+                        </form>
+
+                        {{-- FORM DELETE HIDDEN --}}
+                        <form id="delete-category-form-{{ $category->id }}" method="POST" action="{{ route('masters.categories.destroy', $category) }}" style="display: none;">
+                            @csrf
+                            @method('DELETE')
+                        </form>
 
                     </div>
 
-                    {{-- FOOTER Aksi --}}
-                    <div class="category-actions">
-                        <button class="text-button" type="submit" style="padding: 4px 10px; font-size: 12px; font-weight: 600;">
-                            {{ __('messages.save') }}
-                        </button>
-
-                        <button type="button" class="text-button" style="color: #ef4444; font-size: 11px; padding: 2px 4px;" onclick="if(confirm('{{ __('messages.confirm_delete') }}')) document.getElementById('delete-category-form-{{ $category->id }}').submit();">
-                            🗑️ {{ __('messages.delete_category') }}
-                        </button>
-                    </div>
-                </form>
-
-                {{-- FORM DELETE HIDDEN --}}
-                <form id="delete-category-form-{{ $category->id }}" method="POST" action="{{ route('masters.categories.destroy', $category) }}" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
+                @endforeach
 
             </div>
 
-        @endforeach
-
-    </div>
-
-    </section>
+        </section>
 
 
-    {{-- =====SUMBER PENDAPATAN===== --}}
-    <section class="panel master-card">
+        {{-- =====SUMBER PENDAPATAN===== --}}
+        <section class="panel master-card source-card">
 
-        <div class="panel-heading">
-            <h2>{{ __('messages.sources') }}</h2>
-        </div>
+            <div class="panel-heading">
+                <h2>{{ __('messages.sources') }}</h2>
+            </div>
 
-        <form
-            class="inline-master-form"
-            method="POST"
-            action="{{ route('masters.sources.store') }}"
-        >
-
-            @csrf
-
-            <input
-                name="name"
-                placeholder="{{ __('messages.new_source') }}"
-                required
+            <form
+                class="inline-master-form source-create-form"
+                method="POST"
+                action="{{ route('masters.sources.store') }}"
             >
 
-            <button
-                class="gold-button"
-                type="submit"
-            >
-                {{ __('messages.add') }}
-            </button>
+                @csrf
 
-        </form>
+                <input
+                    name="name"
+                    placeholder="{{ __('messages.new_source') }}"
+                    required
+                >
 
-        <div class="master-list">
+                <button
+                    class="gold-button"
+                    type="submit"
+                >
+                    {{ __('messages.add') }}
+                </button>
 
-            @foreach ($sources as $source)
+            </form>
 
-                <div class="master-row master-row-source">
+            <div class="master-list">
 
-                    <form
-                        method="POST"
-                        action="{{ route('masters.sources.update', $source) }}"
-                        class="master-edit-form source-edit-form"
-                    >
-                        @csrf
-                        @method('PUT')
+                @foreach ($sources as $source)
 
-                        <input name="name" value="{{ $source->name }}" style="flex:1;">
+                    <div class="master-row master-row-source">
 
-                        <label>
+                        <form
+                            method="POST"
+                            action="{{ route('masters.sources.update', $source) }}"
+                            class="master-edit-form source-edit-form"
+                        >
+                            @csrf
+                            @method('PUT')
 
-                            <input type="checkbox"name="is_active" value="1" @checked($source->is_active)>
+                            <input name="name" value="{{ $source->name }}" style="flex:1;">
+
+                            <label>
+                                <input type="checkbox" name="is_active" value="1" @checked($source->is_active)>
                                 {{ __('messages.active') }}
-                        </label>
+                            </label>
 
-                        <button class="text-button" type="submit">
-                            {{ __('messages.save') }}
-                        </button>
-                    </form>
+                            <button class="text-button" type="submit">
+                                {{ __('messages.save') }}
+                            </button>
+                        </form>
 
 
-                    <form method="POST" action="{{ route('masters.sources.destroy', $source) }}" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-button" style="color:#ef4444;">🗑️</button>
-                    </form>
-                </div>
-            @endforeach
-        </div>
+                        <form method="POST" action="{{ route('masters.sources.destroy', $source) }}" onsubmit="return confirm('{{ __('messages.confirm_delete') }}')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-button" style="color:#ef4444;">🗑️</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+
+        </section>
+
     </div>
-</section>
-
 </div>
 
 {{-- ======JAVASCRIPT CUSTOM FIELD======= --}}
@@ -562,7 +615,6 @@ document.addEventListener('click', function(event) {
         });
     }
 });
-
 
 </script>
 

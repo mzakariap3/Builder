@@ -172,11 +172,12 @@
             </div>
 
             <div class="field full" data-field="proof">
-                <label>{{ __('messages.payment_proof') }}</label>
+                <label>{{ __('messages.payment_proof') }} <span>*</span></label>
 
                 <input type="file"
                        name="proof"
                        accept="image/*,.pdf"
+                       data-has-existing-proof="{{ ($editing && $transaction->proof_path) ? '1' : '0' }}"
                        data-proof-input>
 
                 <small>
@@ -430,6 +431,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 inputs.forEach(input => {
                     if (['transaction_date', 'quantity', 'unit_price', 'payment_method', 'description'].includes(input.name)) {
                         input.setAttribute('required', 'required');
+                    } else if (input.name === 'proof') {
+                        if (input.dataset.hasExistingProof === '1') {
+                            input.removeAttribute('required');
+                        } else {
+                            input.setAttribute('required', 'required');
+                        }
                     }
                 });
             } else {

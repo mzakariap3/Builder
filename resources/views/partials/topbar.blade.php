@@ -13,35 +13,64 @@
     {{-- Page title --}}
     <div class="topbar-title">
         {{ $title
-            ?? (
-                request()->routeIs('reports.*')
-                    ? __('messages.financial_reports')
-                    : (
-                        request()->routeIs('transactions.*')
-                            ? __('messages.financial_data')
-                            : __('messages.dashboard')
-                    )
-            )
+            ?? match (true) {
+                request()->routeIs('reports.*') => __('messages.financial_reports'),
+                request()->routeIs('transactions.create') => __('messages.add_entry'),
+                request()->routeIs('transactions.edit') => __('messages.edit_financial_entry'),
+                request()->routeIs('transactions.*') => __('messages.financial_data'),
+                request()->routeIs('masters.*'), request()->routeIs('categories.*') => __('messages.master_data'),
+                request()->routeIs('notifications.*') => __('messages.notifications'),
+                default => __('messages.dashboard'),
+            }
         }}
     </div>
 
     {{-- Global Search --}}
-    <form
-        class="global-search"
-        action="{{ route('transactions.index') }}"
-        method="GET"
+    <div
+        class="global-search-wrapper"
+        data-global-search
+        data-search-url="{{ route('global.search') }}"
+        data-empty-label="{{ __('messages.search_empty') }}"
+        data-loading-label="{{ __('messages.search_loading') }}"
+        data-error-label="{{ __('messages.search_error') }}"
     >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.8" cy="10.8" r="6.8"></circle>
-            <path d="m16 16 5 5"></path>
-        </svg>
-
-        <input
-            name="search"
-            value="{{ request('search') }}"
-            placeholder="{{ __('messages.search_placeholder') }}"
+        <form
+            class="global-search"
+            action="{{ route('transactions.index') }}"
+            method="GET"
+            role="search"
         >
-    </form>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+            </svg>
+
+            <input
+                type="search"
+                name="search"
+                value="{{ request('search') }}"
+                placeholder="{{ __('messages.search_placeholder') }}"
+                aria-label="{{ __('messages.search_placeholder') }}"
+                autocomplete="off"
+                data-global-search-input
+            >
+
+            <button
+                type="button"
+                class="search-clear-btn"
+                aria-label="Clear search"
+                data-global-search-clear
+                hidden
+            >&times;</button>
+        </form>
+
+        <div
+            class="global-search-dropdown"
+            role="listbox"
+            data-global-search-results
+            hidden
+        ></div>
+    </div>
     {{-- Topbar Actions --}}
     <div class="topbar-actions">
 
@@ -56,12 +85,18 @@
                 >
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        height="24"
-                        viewBox="0 -960 960 960"
-                        width="24"
-                        fill="currentColor"
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.1"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
                     >
-                        <path d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z"/>
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
                     </svg>
                     @if(auth()->check() && auth()->user()->unreadNotifications->count() > 0)
                         <i></i>
@@ -205,9 +240,24 @@
 
                 <summary
                     class="profile-avatar"
-                    title="Profil"
+                    title="Keluar / Logout"
+                    aria-label="Keluar / Logout"
                 >
-                    {{ strtoupper(substr(auth()->user()->name ?? 'OM', 0, 2)) }}
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
                 </summary>
 
                 <div class="dropdown-menu">
@@ -231,7 +281,22 @@
                             type="submit"
                             class="dropdown-item dropdown-danger"
                         >
-                            🚪 Keluar / Logout
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                            <span>Keluar / Logout</span>
                         </button>
                     </form>
                 </div>

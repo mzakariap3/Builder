@@ -18,7 +18,18 @@ return [
     'cancel' => 'Batal',
 
     // Search
-    'search_placeholder' => 'Cari transaksi...',
+    'search_placeholder' => 'Cari transaksi, master data, atau menu...',
+    'search_quick_nav' => 'Pintasan Cepat',
+    'search_group_pages' => 'Halaman & Menu',
+    'search_group_transactions' => 'Transaksi',
+    'search_group_masters' => 'Master Data',
+    'search_group_notifications' => 'Notifikasi',
+    'search_badge_page' => 'Halaman',
+    'search_badge_action' => 'Aksi',
+    'search_view_all_transactions' => 'Lihat semua hasil di Transaksi',
+    'search_empty' => 'Tidak ada hasil yang cocok.',
+    'search_loading' => 'Mencari...',
+    'search_error' => 'Gagal memuat hasil pencarian.',
 
     // Dashboard
     'financial_overview' => 'Ringkasan Keuangan',

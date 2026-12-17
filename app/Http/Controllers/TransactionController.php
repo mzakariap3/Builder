@@ -19,11 +19,7 @@ class TransactionController extends Controller
         $query = Transaction::query()->with(['category', 'tourismPlace', 'incomeSource']);
 
         if ($search = trim((string) $request->input('search'))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('description', 'like', "%{$search}%")
-                  ->orWhere('package_name', 'like', "%{$search}%")
-                  ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$search}%"));
-            });
+            $query->search($search);
         }
 
         if ($request->filled('category_id')) {
@@ -122,7 +118,7 @@ class TransactionController extends Controller
 
     public function update(Request $request, Transaction $transaction): RedirectResponse
     {
-        $validated = $this->validateEntry($request);
+        $validated = $this->validateEntry($request, $transaction);
         $validated['amount'] = round((float) ($validated['quantity'] ?? 0) * (float) ($validated['unit_price'] ?? 0), 2);
         $validated['status'] = $validated['status'] ?? $transaction->status;
 
@@ -161,8 +157,18 @@ class TransactionController extends Controller
         return back()->with('success', 'Transaksi berhasil dihapus.');
     }
 
-    private function validateEntry(Request $request): array
+    private function validateEntry(Request $request, ?Transaction $transaction = null): array
     {
+        $category = $request->filled('category_id')
+            ? Category::find($request->input('category_id'))
+            : null;
+        $categoryFields = $category?->required_fields;
+        $proofEnabled = $categoryFields === null
+            || in_array('proof', $categoryFields, true)
+            || in_array('proof_path', $categoryFields, true);
+        $hasExistingProof = $transaction && ! empty($transaction->proof_path);
+        $proofRequired = $proofEnabled && ! $hasExistingProof;
+
         $validated = $request->validate([
             'type' => ['required', 'in:income,expense'],
             'category_id' => ['required', 'exists:categories,id'],
@@ -175,10 +181,11 @@ class TransactionController extends Controller
             'payment_method' => ['required', 'string', 'max:60'],
             'description' => ['required', 'string', 'max:500'],
             'status' => ['nullable', 'in:completed,pending'],
-            'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'proof' => [$proofRequired ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'custom_values' => ['nullable', 'array'],
         ], [
             'category_id.required' => 'Kategori wajib dipilih sebelum tanggal dan jumlah.',
+            'proof.required' => 'Bukti bayar wajib diunggah.',
             'proof.max' => 'Bukti bayar maksimal 5 MB.',
         ]);
 
